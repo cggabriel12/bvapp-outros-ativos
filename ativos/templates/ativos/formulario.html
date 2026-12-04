@@ -1,0 +1,32 @@
+{% extends "ativos/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+<p>Os campos marcados com * são obrigatórios.</p>
+{% if erros %}
+<ul id="erros" class="erro" role="alert">
+  {% for erro in erros.values %}<li>{{ erro }}</li>{% endfor %}
+</ul>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for campo in campos %}
+  <div class="campo">
+    <label for="campo-{{ campo.nome }}">{{ campo.rotulo }}{% if campo.obrigatorio %} *{% endif %}</label>
+    {% if campo.opcoes %}
+    <select id="campo-{{ campo.nome }}" name="{{ campo.nome }}" required{% if campo.erro %} aria-invalid="true"{% endif %}>
+      <option value="">Selecione</option>
+      {% for opcao in campo.opcoes %}
+      <option value="{{ opcao }}"{% if opcao == campo.valor %} selected{% endif %}>{{ opcao }}</option>
+      {% endfor %}
+    </select>
+    {% elif campo.nome == "observacoes" %}
+    <textarea id="campo-{{ campo.nome }}" name="{{ campo.nome }}" rows="3">{{ campo.valor }}</textarea>
+    {% else %}
+    <input id="campo-{{ campo.nome }}" name="{{ campo.nome }}" type="{{ campo.tipo }}" value="{{ campo.valor }}"{% if campo.obrigatorio %} required{% endif %}{% if campo.erro %} aria-invalid="true"{% endif %}>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <div class="acoes"><button id="salvar" type="submit">Salvar</button><a href="{% url 'lista' %}">Cancelar</a></div>
+</form>
+{% endblock %}

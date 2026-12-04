@@ -1,0 +1,44 @@
+{% extends "ativos/base.html" %}
+{% block conteudo %}
+<h1>Outros ativos</h1>
+<p><a id="novo" href="{% url 'novo' %}">Cadastrar outro ativo</a></p>
+<form class="filtros" method="get">
+  <div>
+    <label for="filtro-serie">Identificação (número de série)</label>
+    <input id="filtro-serie" name="serie" value="{{ filtros.serie }}">
+  </div>
+  {% for campo in campos %}
+  <div>
+    <label for="filtro-{{ campo.nome }}">{{ campo.rotulo }}</label>
+    <select id="filtro-{{ campo.nome }}" name="{{ campo.nome }}">
+      <option value="">Todas as opções</option>
+      {% for opcao in campo.opcoes %}
+      <option value="{{ opcao }}"{% if opcao == campo.valor %} selected{% endif %}>{{ opcao }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+  <button id="filtrar" type="submit">Filtrar</button>
+  <a href="{% url 'lista' %}">Limpar filtros</a>
+</form>
+{% if ativos %}
+<div class="tabela">
+  <table id="ativos">
+    <thead>
+      <tr><th>Identificação</th><th>Nome</th><th>Categoria</th><th>Localização</th><th>Situação</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+      {% for ativo in ativos %}
+      <tr data-serie="{{ ativo.serie }}" data-ativo-id="{{ ativo.id }}">
+        <td>{{ ativo.serie }}</td><td>{{ ativo.nome }}</td><td>{{ ativo.categoria }}</td>
+        <td>{{ ativo.usina }}</td><td>{{ ativo.situacao }}</td>
+        <td><a data-acao="detalhe" href="{% url 'detalhe' ativo.id %}">Ver detalhe</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p id="sem-resultado">Nenhum ativo encontrado para os critérios informados</p>
+{% endif %}
+{% endblock %}

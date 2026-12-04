@@ -1,0 +1,11 @@
+{% extends "ativos/base.html" %}
+{% block titulo %}Confirmar exclusão{% endblock %}
+{% block conteudo %}
+<h1>Confirmar exclusão</h1>
+<p>Deseja excluir <strong>{{ ativo.nome }}</strong> ({{ ativo.serie }})?</p>
+<form method="post" class="acoes">
+  {% csrf_token %}
+  <button id="confirmar" type="submit">Confirmar exclusão</button>
+  <a id="cancelar" href="{% url 'detalhe' ativo.id %}">Cancelar</a>
+</form>
+{% endblock %}

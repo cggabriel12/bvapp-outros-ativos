@@ -72,6 +72,17 @@ class ManterOutroAtivoTest(LiveServerTestCase):
     def elemento(self, nome):
         return self.wait.until(EC.visibility_of_element_located(LOCATORS[nome]))
 
+    def clicar_e_aguardar_pagina(self, elemento):
+        origem = self.driver.execute_script("return performance.timeOrigin")
+        elemento.click()
+        self.wait.until(
+            lambda driver: driver.execute_script(
+                "return document.readyState === 'complete' && performance.timeOrigin !== arguments[0]",
+                origem,
+            ),
+            "A nova página não terminou de carregar",
+        )
+
     def abrir(self, rota, titulo):
         self.driver.get(self.live_server_url + ROUTES[rota])
         try:
@@ -93,7 +104,7 @@ class ManterOutroAtivoTest(LiveServerTestCase):
     def cadastro(self, dados):
         self.abrir("novo", "Cadastrar outro ativo")
         self.preencher(dados)
-        self.elemento("salvar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("salvar"))
 
     def abrir_lista(self):
         self.abrir("lista", "Outros ativos")
@@ -107,7 +118,8 @@ class ManterOutroAtivoTest(LiveServerTestCase):
     def abrir_detalhe(self, serie):
         linhas = self.linhas()
         self.assertIn(serie, linhas)
-        linhas[serie].find_element(By.CSS_SELECTOR, "a[data-acao='detalhe']").click()
+        link = linhas[serie].find_element(By.CSS_SELECTOR, "a[data-acao='detalhe']")
+        self.clicar_e_aguardar_pagina(link)
         self.elemento("detalhe")
 
     def dados_do_detalhe(self, campo):
@@ -129,22 +141,22 @@ class ManterOutroAtivoTest(LiveServerTestCase):
 
         self.abrir_detalhe(SERIE_PRINCIPAL)
         self.conferir_detalhe({**PRINCIPAL, **dict.fromkeys(COMPLEMENTOS, "")})
-        self.elemento("editar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("editar"))
         self.preencher({"nome": "Roteador reserva"})
-        self.elemento("salvar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("salvar"))
         self.assertEqual(self.elemento("mensagem").text, "Ativo atualizado com sucesso")
 
         self.abrir_lista()
         self.assertEqual(self.linhas()[SERIE_PRINCIPAL].get_dom_attribute("data-ativo-id"), ativo_id)
         self.abrir_detalhe(SERIE_PRINCIPAL)
         self.conferir_detalhe({**PRINCIPAL, "nome": "Roteador reserva"})
-        self.elemento("excluir").click()
+        self.clicar_e_aguardar_pagina(self.elemento("excluir"))
         self.assertIn("Confirmar exclusão", self.elemento("titulo").text)
-        self.elemento("confirmar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("confirmar"))
         self.assertEqual(self.elemento("mensagem").text, "Ativo excluído com sucesso")
 
         self.preencher({"serie": SERIE_PRINCIPAL})
-        self.elemento("filtrar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("filtrar"))
         self.assertNotIn(SERIE_PRINCIPAL, self.linhas())
         self.abrir_lista()
         self.assertEqual(set(self.linhas()), {CAMERA["serie"], SWITCH["serie"]})
@@ -170,7 +182,7 @@ class ManterOutroAtivoTest(LiveServerTestCase):
 
         dados = {**PRINCIPAL, "usina": "Usina Sul"}
         self.preencher(dados)
-        self.elemento("salvar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("salvar"))
         self.abrir_detalhe(SERIE_PRINCIPAL)
         self.conferir_detalhe({**dados, **dict.fromkeys(COMPLEMENTOS, "")})
 
@@ -190,7 +202,7 @@ class ManterOutroAtivoTest(LiveServerTestCase):
                 self.assertEqual(set(self.linhas()), {CAMERA["serie"], SWITCH["serie"]})
         self.cadastro({**PRINCIPAL, "nome": ""})
         self.preencher({"nome": PRINCIPAL["nome"]})
-        self.elemento("salvar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("salvar"))
         self.assertEqual(len(self.linhas()), 3)
         self.assertIn(SERIE_PRINCIPAL, self.linhas())
 
@@ -199,7 +211,7 @@ class ManterOutroAtivoTest(LiveServerTestCase):
         self.assertIn("Número de série já cadastrado", self.elemento("erro").text)
         self.abrir_lista()
         self.preencher({"serie": SWITCH["serie"]})
-        self.elemento("filtrar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("filtrar"))
         self.assertEqual(set(self.linhas()), {SWITCH["serie"]})
         self.assertIn(SWITCH["nome"], self.linhas()[SWITCH["serie"]].text)
         self.cadastro(PRINCIPAL)
@@ -218,7 +230,7 @@ class ManterOutroAtivoTest(LiveServerTestCase):
             with self.subTest(filtros=filtros):
                 self.abrir_lista()
                 self.preencher(filtros)
-                self.elemento("filtrar").click()
+                self.clicar_e_aguardar_pagina(self.elemento("filtrar"))
                 self.assertEqual(set(self.linhas()), esperados)
                 if not esperados:
                     self.assertEqual(
@@ -230,17 +242,17 @@ class ManterOutroAtivoTest(LiveServerTestCase):
         self.preparar_ativos(ATIVO_EXISTENTE)
         self.abrir_lista()
         self.abrir_detalhe(SERIE_PRINCIPAL)
-        self.elemento("editar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("editar"))
         self.preencher({"nome": ""})
-        self.elemento("salvar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("salvar"))
         self.assertIn("Nome", self.elemento("erro").text)
 
         self.abrir_lista()
         self.abrir_detalhe(SERIE_PRINCIPAL)
         self.conferir_detalhe(PRINCIPAL)
-        self.elemento("editar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("editar"))
         self.preencher({"nome": "Roteador reserva"})
-        self.elemento("salvar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("salvar"))
         self.abrir_lista()
         self.assertEqual(self.linhas()[SERIE_PRINCIPAL].get_dom_attribute("data-ativo-id"), ATIVO_EXISTENTE["id"])
         self.abrir_detalhe(SERIE_PRINCIPAL)
@@ -250,12 +262,12 @@ class ManterOutroAtivoTest(LiveServerTestCase):
         self.preparar_ativos({**ATIVO_EXISTENTE, "nome": "Roteador reserva"})
         self.abrir_lista()
         self.abrir_detalhe(SERIE_PRINCIPAL)
-        self.elemento("excluir").click()
+        self.clicar_e_aguardar_pagina(self.elemento("excluir"))
         self.assertIn("Confirmar exclusão", self.elemento("titulo").text)
-        self.elemento("cancelar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("cancelar"))
 
         self.abrir_lista()
         self.preencher({"serie": SERIE_PRINCIPAL})
-        self.elemento("filtrar").click()
+        self.clicar_e_aguardar_pagina(self.elemento("filtrar"))
         self.assertIn("Roteador reserva", self.linhas()[SERIE_PRINCIPAL].text)
         self.assertEqual(json.loads(self.arquivo.read_text(encoding="utf-8"))["auditoria"], [])

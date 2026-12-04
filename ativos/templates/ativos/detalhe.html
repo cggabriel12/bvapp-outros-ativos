@@ -1,0 +1,15 @@
+{% extends "ativos/base.html" %}
+{% block titulo %}{{ ativo.nome }}{% endblock %}
+{% block conteudo %}
+<h1>{{ ativo.nome }}</h1>
+<dl id="detalhe">
+  {% for campo in campos %}
+  <dt>{{ campo.rotulo }}</dt><dd data-campo="{{ campo.nome }}">{{ campo.valor }}</dd>
+  {% endfor %}
+</dl>
+<nav class="acoes" aria-label="Ações do ativo">
+  <a id="editar" href="{% url 'editar' ativo.id %}">Editar</a>
+  <a id="excluir" href="{% url 'excluir' ativo.id %}">Excluir</a>
+  <a href="{% url 'lista' %}">Voltar à listagem</a>
+</nav>
+{% endblock %}
