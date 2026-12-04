@@ -7,6 +7,7 @@ SECRET_KEY = os.environ.get("BVAPP_SECRET_KEY", "bvapp-lab06b-demonstracao-local
 DEBUG = False
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 ROOT_URLCONF = "bvapp.urls"
+STATIC_URL = "/static/"
 LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Fortaleza"
 
