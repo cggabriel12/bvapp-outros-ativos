@@ -14,12 +14,7 @@
   <div class="campo">
     <label for="campo-{{ campo.nome }}">{{ campo.rotulo }}{% if campo.obrigatorio %} *{% endif %}</label>
     {% if campo.opcoes %}
-    <select id="campo-{{ campo.nome }}" name="{{ campo.nome }}" required{% if campo.erro %} aria-invalid="true"{% endif %}>
-      <option value="">Selecione</option>
-      {% for opcao in campo.opcoes %}
-      <option value="{{ opcao }}"{% if opcao == campo.valor %} selected{% endif %}>{{ opcao }}</option>
-      {% endfor %}
-    </select>
+    {% include "ativos/select.html" with prefixo="campo" vazio="Selecione" %}
     {% elif campo.nome == "observacoes" %}
     <textarea id="campo-{{ campo.nome }}" name="{{ campo.nome }}" rows="3">{{ campo.valor }}</textarea>
     {% else %}

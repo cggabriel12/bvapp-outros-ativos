@@ -1,0 +1,6 @@
+<select id="{{ prefixo }}-{{ campo.nome }}" name="{{ campo.nome }}"{% if campo.obrigatorio %} required{% endif %}{% if campo.erro %} aria-invalid="true"{% endif %}>
+  <option value="">{{ vazio }}</option>
+  {% for opcao in campo.opcoes %}
+  <option value="{{ opcao }}"{% if opcao == campo.valor %} selected{% endif %}>{{ opcao }}</option>
+  {% endfor %}
+</select>

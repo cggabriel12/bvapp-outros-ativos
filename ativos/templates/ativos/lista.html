@@ -10,12 +10,7 @@
   {% for campo in campos %}
   <div>
     <label for="filtro-{{ campo.nome }}">{{ campo.rotulo }}</label>
-    <select id="filtro-{{ campo.nome }}" name="{{ campo.nome }}">
-      <option value="">Todas as opções</option>
-      {% for opcao in campo.opcoes %}
-      <option value="{{ opcao }}"{% if opcao == campo.valor %} selected{% endif %}>{{ opcao }}</option>
-      {% endfor %}
-    </select>
+    {% include "ativos/select.html" with prefixo="filtro" vazio="Todas as opções" %}
   </div>
   {% endfor %}
   <button id="filtrar" type="submit">Filtrar</button>
