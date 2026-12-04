@@ -49,7 +49,7 @@ class ManterOutroAtivoTest(LiveServerTestCase):
     def setUpClass(cls):
         super().setUpClass()
         options = webdriver.ChromeOptions()
-        if os.environ.get("SELENIUM_HEADLESS", "1") != "0":
+        if os.environ.get("SELENIUM_HEADLESS", "0") != "0":
             options.add_argument("--headless=new")
         options.add_argument("--window-size=1280,900")
         cls.driver = webdriver.Chrome(options=options)

@@ -27,7 +27,7 @@ uv run --locked python manage.py test functional_tests -v 2
 uv run --locked python manage.py test unit_tests functional_tests -v 2
 ```
 
-Com o driver em cache, use `$env:SE_OFFLINE = "true"` para que o Selenium Manager use o cache durante a execução. Para ver os testes no Chrome com janela, defina `$env:SELENIUM_HEADLESS = "0"` antes de rodar a suíte funcional.
+Com o driver em cache, use `$env:SE_OFFLINE = "true"` para que o Selenium Manager use o cache durante a execução. A suíte funcional abre o Chrome com janela por padrão. Para rodar sem janela, defina `$env:SELENIUM_HEADLESS = "1"` antes de executar os testes.
 
 - `functional_tests/test_ct01_manter_outro_ativo.py` reúne os oito testes Selenium e relaciona os métodos ao fluxo principal e às alternativas A1–A7.
 - `unit_tests/` contém nove arquivos `test_*.py`, cada um com um teste unitário.
