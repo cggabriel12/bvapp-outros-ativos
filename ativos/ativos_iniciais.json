@@ -1,0 +1,23 @@
+{
+  "ativos": [
+    {
+      "id": "camera-controle",
+      "serie": "CT01-CAM-002",
+      "nome": "Câmera do portão",
+      "categoria": "Câmera",
+      "usina": "Usina Sul",
+      "situacao": "Ativo",
+      "observacoes": "Monitoramento do portão principal."
+    },
+    {
+      "id": "switch-controle",
+      "serie": "CT01-REDE-003",
+      "nome": "Switch de apoio",
+      "categoria": "Equipamento de rede",
+      "usina": "Usina Norte",
+      "situacao": "Ativo",
+      "observacoes": "Instalado no armário de rede."
+    }
+  ],
+  "auditoria": []
+}
